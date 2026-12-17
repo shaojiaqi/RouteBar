@@ -79,6 +79,17 @@ final class NetworkTests: XCTestCase {
         XCTAssertThrowsError(try CommandRunner.run("/bin/sleep", ["3"], timeout: 0.05))
         XCTAssertLessThan(Date().timeIntervalSince(started), 2)
     }
+    func testPhysicalDefaultFallsBackToScopedPhysicalRouteWhenVpnOwnsPrimaryDefault() {
+        var s = fixture()
+        XCTAssertEqual(s.physicalDefault, .gateway(IPv4("10.20.0.1")!, "en0"))
+        // Replace primary default with a VPN/TUN route and keep physical default as interface-scoped ("I").
+        s.routes[0] = RouteEntry(network: CIDR("0.0.0.0/0")!, gateway: "198.18.0.1", interface: "utun9", flags: "UGScg")
+        s.routes.append(RouteEntry(network: CIDR("0.0.0.0/0")!, gateway: "10.20.0.1", interface: "en0", flags: "UGScIg"))
+        XCTAssertEqual(s.physicalDefault, .gateway(IPv4("10.20.0.1")!, "en0"))
+        // When an unscoped physical default is also present, prefer it over the scoped one.
+        s.routes.append(RouteEntry(network: CIDR("0.0.0.0/0")!, gateway: "10.20.0.254", interface: "en0", flags: "UGScg"))
+        XCTAssertEqual(s.physicalDefault, .gateway(IPv4("10.20.0.254")!, "en0"))
+    }
 }
 
 final class PlannerTests: XCTestCase {

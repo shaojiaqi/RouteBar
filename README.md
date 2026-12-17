@@ -116,7 +116,7 @@ dist/routebarctl plan applyTailscale --select 10.50.0.0/24
 
 ## Validation / 验证
 
-Version 0.3.1 (build 10): 67 automated tests cover discovery, route coverage, planning, ownership, conflicts, reconnect maintenance, rollback, and localization. The release app signature, mounted DMG, and unprivileged helper checks were verified. Tests use synthetic network data and do not modify live routes.
+Version 0.3.2 (build 11): 68 automated tests cover discovery, route coverage, planning, ownership, conflicts, reconnect maintenance, rollback, and localization. The release app signature, mounted DMG, and unprivileged helper checks were verified. Tests use synthetic network data and do not modify live routes.
 
 UI checks used fixtures to review all three languages, the route preview, light and dark appearance, and compact window layouts. Automated tests do not establish compatibility with every VPN/proxy version or network topology.
 
