@@ -82,7 +82,11 @@ public struct NetworkSnapshot: Codable {
         return matches.count == 1 ? matches.first : nil
     }
     public var physicalDefault: RouteTarget? {
-        guard let route = routes.first(where: { $0.network.prefix == 0 && !$0.isScoped && $0.flags.contains("G") && physicalNetworks.map(\.name).contains($0.interface) }),
+        // When another VPN/TUN (e.g. Clash, sing-box) owns the primary default route, macOS keeps the
+        // physical default only as an interface-scoped route (flag "I"). Prefer unscoped, fall back to scoped.
+        let physical = Set(physicalNetworks.map(\.name))
+        let candidates = routes.filter { $0.network.prefix == 0 && $0.flags.contains("G") && physical.contains($0.interface) && IPv4($0.gateway) != nil }
+        guard let route = candidates.first(where: { !$0.isScoped }) ?? candidates.first,
               let ip = IPv4(route.gateway) else { return nil }
         return .gateway(ip, route.interface)
     }
